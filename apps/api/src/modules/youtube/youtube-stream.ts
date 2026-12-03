@@ -71,7 +71,7 @@ export async function resolveYouTubeStreamUrl(
       [
         "-g",
         "-f",
-        "bv*[ext=mp4]+ba[ext=m4a]/bv*[ext=mp4]/b[ext=mp4]/b",
+        "b[ext=mp4]/b",
         "--no-playlist",
         "--no-warnings",
         "--quiet",
@@ -79,9 +79,11 @@ export async function resolveYouTubeStreamUrl(
       ],
       { timeout: options.timeoutMs ?? 20_000, maxBuffer: 1024 * 1024 }
     );
-    // -g prints one URL per selected stream; for a combined format the
-    // first line is the video URL. Players follow the redirect from the
-    // media route, so returning the first URL is sufficient.
+    // -g prints one URL per selected stream. The format selector above
+    // requests a single combined format (audio + video in one file), so
+    // exactly one URL is printed. A separate video+audio selector
+    // (bv+ba) would print two URLs, and returning only the first would
+    // give the player a video-only stream with no sound.
     const url = stdout
       .split("\n")
       .map((line) => line.trim())

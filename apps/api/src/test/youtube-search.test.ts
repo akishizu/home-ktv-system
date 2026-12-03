@@ -125,6 +125,15 @@ describe("resolveYouTubeStreamUrl", () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
+  it("requests a single combined audio+video format so -g prints one URL", async () => {
+    clearYouTubeStreamCache();
+    const run = vi.fn(async () => ({ stdout: "https://example.test/stream\n", stderr: "" }));
+    await resolveYouTubeStreamUrl("dQw4w9WgXcQ", {}, run as never);
+    const [, args] = run.mock.calls[0] as unknown as [string, readonly string[]];
+    expect(args).toContain("b[ext=mp4]/b");
+    expect(args.join(" ")).not.toContain("+ba");
+  });
+
   it("returns null when yt-dlp fails", async () => {
     clearYouTubeStreamCache();
     const run = vi.fn(async () => {
